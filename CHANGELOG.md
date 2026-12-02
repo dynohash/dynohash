@@ -3,6 +3,74 @@
 Every release is listed here, newest first.
 Downloads are in the [README](README.md#download) and on the [releases page](https://github.com/dynohash/dynohash/releases).
 
+## 0.1.10 (2026-12-02)
+
+A big release for tuned cards: DynoHash now ships its own measured settings for the cards it has measured, so a fresh
+Start already mines tuned. It also brings a settings box for every card, opt-in merge mining and a set of fixes.
+
+- **Card settings: your own values for each card.** In the app (Settings, then Card settings, or the slider button on a
+  card's row) every card gets its own box: core clock lock, core clock offset, undervolt, Xbar ratio (RTX 50), memory
+  810 MHz and power limit. Each field shows what the card allows; Apply restarts mining with your values and "What the
+  miner reported" shows what the card actually took. Stock puts a card back to its own settings and keeps your values
+  saved; "Use DynoHash's tune" drops them. A card on its own settings does not use the levels, and the level panel says so.
+- **The dyno pull tunes more:** it finds the core clock lock, the core clock offset, the Xbar ratio on RTX 50 and the
+  undervolt in 5 mV steps.
+- **Memory at 810 MHz on Windows RTX 20 (Turing) cards too.**
+- **Licence:** it now says plainly that DynoHash is for hardware you own or may use, and that it comes as is, with no
+  warranty and no liability.
+- **Known in this release:** on the RTX 5080, Nitrous gives about the same speed as Track; on the RTX 2080 a core clock
+  lock can drift up under load; if card settings stop applying after a card crashed (a driver error), restart the PC.
+
+- **Built-in levels: Street, Track, Nitrous.** For every card model DynoHash has measured, three settings are built in:
+  Street (the low-power one), Track (the balanced one, what Start mines on right away - no tuning needed first) and
+  Nitrous (the fastest that stayed stable on that model). Street is the max-efficiency level: it runs lower power even
+  before you run your own dyno pull - the measured Street settings on cards DynoHash has measured, and a safe low power
+  limit on other NVIDIA cards whose power limit it can read. After a dyno pull they are three settings you can switch
+  between, in the app or with `dynohash level`: Street runs the point with the most TH/s per watt, Track runs the most
+  TH/s per watt among the points still within 3 % of the card's top speed, and Nitrous runs the fastest stable point
+  (the most TH/s). Until you run a pull, Track and Nitrous are one setting - their buttons say "Same speed" and "Same
+  speed too" - and Street still runs lower power.
+- **Undervolt.** DynoHash can now lower an RTX 50 card's core voltage as part of its tune, and gives the card's old
+  settings back when mining stops - even after a hard kill. On Windows the write goes through DynoHash's admin helper,
+  so mining itself runs as a normal user.
+- **Xbar (RTX 50).** A new tune control on RTX 50 cards (the GPC-to-XBAR ratio) that lowers power draw at the same
+  speed on the cards it was measured on. It is part of the built-in tune for those cards; DynoHash writes it only on a
+  card whose driver layout it has proven, and refuses on every other card. On the command line: `--xbar`.
+- **Merge mining, opt-in.** Add your Nockchain address (in the app: Settings; on the command line: `--merge-nock`) and
+  pools that pay NOCK as well pay both coins for the same work, with nothing slowing down. The dev fee never uses your
+  NOCK address.
+- **Radeon AI PRO R9700.** Tuning is more reliable on Linux: a memory-clock setting the driver refused is no longer
+  mistaken for an unstable setting, a new memory-clock candidate is tried, and every level carries its own memory clock.
+- **Speed reports carry the full settings.** The speed report (on by default; `--stats off` or the app's switch turns it
+  off) now sends every setting behind a card's speed, not just the last tune: core lock and offset, memory clock, power
+  limit and default, fan and temp limits, xbar and whether it applied, kernel, PCIe link, throttle reason and Xid fault
+  codes with their counts, plus the level, the pool's host name and whether a second program was computing on the card.
+  A setting the miner cannot read is sent as null, never a guess. `dynohash diag-bundle` now puts the same settings, and
+  the speed, accepted and rejected shares from the last report, into its facts.txt - so one zip shows what was applied
+  and how it mined.
+- **Fixes.**
+  - The Windows admin helper works for a standard (non-admin) user again, and `--power-limit` on Windows now applies
+    through the helper when DynoHash is not run elevated.
+  - Fault watch: fault lines from the AMD driver and fault events from the Windows display driver are now counted, so a
+    card that faults gets stepped back instead of looking clean.
+  - App: the header wraps on narrow windows, level errors show in red, the tune line has a tooltip, and the Dyno screen
+    no longer shows a stale "NOW TESTING" step after you cancel a pull.
+  - `dynohash bench` now measures the same kernel and settings that mining actually uses.
+  - Clearer fee wording: "2% dev fee" everywhere it ships, and the terms say the fee is taken in short slices every few
+    minutes.
+  - The Windows helper now carries proper version info (name and version) in its file properties.
+  - **A rig whose driver cannot open its cards keeps trying, and says what to do.** When the driver cannot open some or all
+    of the cards (a card that came loose, a riser, power, a driver that needs a restart), the log now has one line for the
+    whole rig in plain words: how many cards failed the same way, that it is the rig or its driver and not DynoHash, what to
+    do (restart the rig, check the risers and the power cables), and which cards still answer. A card whose self-test fails
+    without a clear reason while its memory cannot be read counts as lost too. The cards that work mine, and DynoHash tries
+    the lost ones again while it runs (after 1, 2, 5 and 10 minutes, then every 10 minutes for an hour), so a rig whose
+    cards come back starts mining by itself. A card that comes back joins right away when nothing holds it back; one that
+    DynoHash holds under its tune, or under a power, heat or fan limit you set, mines from the next start instead, so it
+    never runs outside your limits. Only a rig with no card mining that gets none back within the hour stops, with the same
+    words as its last line. This also covers a rig whose driver lost the cards before DynoHash started (it used to stop at
+    once with only the driver's own error), and the card check is now sent in that case too.
+
 ## 0.1.9 (2026-11-19)
 
 A fix release on top of 0.1.8.
