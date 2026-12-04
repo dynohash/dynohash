@@ -3,6 +3,27 @@
 Every release is listed here, newest first.
 Downloads are in the [README](README.md#download) and on the [releases page](https://github.com/dynohash/dynohash/releases).
 
+## 0.1.11 (2026-12-03)
+
+- **The dyno pull fills three real levels.** On RTX 50 cards the pull starts from DynoHash's measured settings, measures
+  the power curve, three Xbar ratios and the undervolt (5 mV steps down to -30 mV), and confirms the winner for three
+  minutes. Street is the best TH/s per watt on the power curve, Track the best TH/s per watt within 3% of top speed,
+  Nitrous the pull's own top setting; all three keep the proven undervolt, Xbar ratio and clock lock. Card settings
+  shows the three levels and your own values.
+- **The undervolt comes back after a restart.** A start still writes no undervolt before the card mines; after a clean
+  minute of mining it steps back on, 5 mV every 20 seconds, never past what the pull proved, and not again in a run where
+  the card stepped back for safety. Before, a restart (and a level change restarts the miner) lost it.
+- **A fresh pull beats an old "unstable" mark.** A full pull that confirms its offset clears a mark left by an interrupted
+  run, so the card starts at the clock it just proved.
+- **A killed run's undervolt and Xbar ratio are put back.** The next start and `dynohash restore` now find these records
+  where the miner writes them (they looked only in the state folder), and the Xbar ratio has a give-back at start.
+- **Speed stats carry the undervolt and the newest dyno pull** (stock vs tuned, the three levels, every measured step),
+  numbers only, under the same on/off switch.
+- **Speed stats report the settings a card really runs.** A saved RTX 50 tune now reports its clock lock and Xbar ratio
+  (they were sent as none), a memory clock held by the memory self-check is reported (it was sent as none), and every
+  report carries the core and memory clocks the card runs at.
+- The dyno chart shows watts and TH/s per watt for each step.
+
 ## 0.1.10 (2026-12-02)
 
 A big release for tuned cards: DynoHash now ships its own measured settings for the cards it has measured, so a fresh
