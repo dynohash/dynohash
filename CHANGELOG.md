@@ -3,6 +3,110 @@
 Every release is listed here, newest first.
 Downloads are in the [README](README.md#download) and on the [releases page](https://github.com/dynohash/dynohash/releases).
 
+## 0.1.12 (2026-12-05)
+
+- **NEB mining (`--algo neb`, NVIDIA CUDA and AMD Radeon).** DynoHash mines a second network, NEB — on NVIDIA
+  CUDA and, for the first time, on AMD Radeon cards (Linux). Use your `neb1...` address and a plain-TCP NEB
+  pool. On NEB the hash rate moves a lot from block to block — that is how the network works, not a fault;
+  the README explains it. Speed stats say which network a row is from (`"coin": "neb"` on NEB rows,
+  unchanged for Pearl). Fast pair/light34 GPU kernel with CPU share verification, dataset BLAKE3 verification
+  against the pool's `dataset_hash`, pinned `neb1...` dev-fee validation, and `neb1...` address checking in
+  the app.
+- **The NEB dataset file ships in every package.** The 16 MB dataset file NEB needs is inside the Windows
+  installer, the Linux tarball, the HiveOS and the mmpOS package, and the desktop app hands it to the miner
+  itself — a user adds no flag. The miner checks the file against the pool's `dataset_hash` before it touches
+  a card.
+- **NEB never mines a real pool on the built-in test set.** If the dataset file is missing or does not match
+  the pool, NEB switches off with one plain line — "NEB is off because its data file is missing; Pearl keeps
+  mining." — the app shows it on the Alerts screen, and Pearl keeps mining; standalone `--algo neb` refuses
+  to start instead of mining shares the pool would reject. The built-in test set stays for tests.
+- **Windows: Stop puts the card back for good.** On Windows as a normal (non-administrator) user, every Stop
+  left an RTX 50 card with its core clock locked until the PC restarted: the miner asked the helper to drop
+  the clock lock before putting the clock boost back, and the helper refused. The stop now puts the clock
+  boost back first and the lock second, a lock left by an earlier run is cleared at the next start, and when
+  a card does not read it back the log says so instead of claiming every card is back at stock.
+- **Fork day: the combined ticket no longer stops the miner.** From NEB block 30420 every GPU miner — solo
+  NEB or dual — stopped on its first combined ticket (a two-table index bug panicked the mining thread, and
+  Pearl went to 0 TH/s with it). Fixed, with a test that reaches the exact path.
+- **TESS-only NEB mining ends cleanly at the fork.** As the setup screen promises: when the pool moves to
+  combined jobs at block 30420, a dual TESS run says so in one plain line, hands the card back and Pearl
+  keeps mining; a dual thread that ends any other way can no longer leave Pearl stranded at 0 TH/s.
+- **The level line prints each card's own unit.** A card whose second tune axis is a clock boost now reads
+  "clock boost +375 MHz" in "What the miner reported", not "-375 mV"; AMD cards still print millivolts.
+- **The NEB kernels are DynoHash's own code.** The GPL tag comes off the two NEB scan kernels; they are under the
+  DynoHash licence like the rest of the program. The credit for NEB's reference implementation and its data file
+  (both Apache-2.0) stays in the third-party notices.
+- **A wrong NEB data file now names the hash the network wants.** If the dataset ever changes on the pool side, the
+  error line prints the BLAKE3 the pool expects, so you can tell whether a file you download is the right one.
+  On HiveOS and mmpOS, passing your own `--neb-dataset` no longer makes the miner exit at start.
+- **NEB 1.1.0 hard fork (block 30420, ~2026-12-09 08:00 MT).** From the fork height every attempt covers both model
+  slots at once and the ticket is one BLAKE3 over both slot digests; the miner parses the pool's new
+  `slots` + `weights_hashes` notify and keeps both tables resident. Verified against the upstream
+  `vectors/combined-ticket.txt` vectors and bit-exact GPU-vs-CPU share checks.
+- **The NEB combined log says which path screens the job.** The line printed on every model change used to promise the
+  CPU reference and call GPU screening future work, but the GPU combined pass had already shipped, so a fork-day log said
+  the card was not screening while it was screening. The job line now states the job only, and the pass itself says on the
+  first round whether it armed or why it declined (once per model set, not once a second).
+- **Pearl + NEB (TESS) dual mining (NVIDIA CUDA).** Co-resident single-process switcher keeps Pearl and NEB TESS loaded
+  together — 380 MiB of video memory steady on an RTX 5080 (539 MiB peak at start), measured on a one-slot NEB job —
+  mines Pearl on Kepler blocks, switches to NEB on TESS blocks, and returns to Pearl in milliseconds with zero CUDA
+  teardown and both pool connections live. Works via `--algo pearl --neb-pool ... --neb-wallet-file ... --neb-blocks tess`,
+  `--algo neb_tess --fallback-algo pearl ...`, or the desktop app (**Settings → Dual mining: Pearl + NEB (TESS)**).
+  Pearl and NEB track dev fees (`fee_state.json` vs `fee_state_neb.json`) and hashrates separately. From the fork every
+  attempt covers both slots, so the NEB combined pass keeps both pair tables and its scan buffers resident: 1236 MiB
+  measured on its own on the same RTX 5080. The two paths share one CUDA context, so budget on the order of 1.5 GiB of
+  video memory for dual mining from the fork — the combined total is re-measured after block 30420.
+- **The pool list is per coin.** The app has always offered the 15 Pearl pools; it now keeps a NEB list too, with the
+  7 NEB pools whose server answered DynoHash's own connection test AND accepted shares from a DynoHash rig on
+  December 4, 2026: Rabid Mining, 2Miners, pool.army, K1Pool, KoboldPool, AethelBlock and Veinpool. Each entry
+  carries every server and port the pool names, plain TCP and TLS where the pool offers both, and what the pool says
+  about its payout. A NEB pool takes your `neb1...` wallet, not your Pearl one, and the app checks the address shape
+  before it lets you start. Every pool on the list was tested on a test rig with a five-minute leg that mines Pearl
+  and NEB by turns: the NEB side of such a leg hashes for tens of seconds (2.8 to 43.9 seconds in this run), and every
+  pool took accepted shares in that time. The solo and TLS ports listed beside a pool are the ports the pool itself
+  names: every one of them answered our connection test, and a short pass on the same rig the same day took at least
+  one accepted share on each of them too. Those five solo and TLS ports were then mined again on a card nothing else
+  was using - 300 seconds per leg, and a third leg for the two that failed the first time. Rabid Mining's solo port
+  3471 brought no work at all in two such legs, so it is not on the list. KoboldPool solo 3470, AethelBlock solo 3085
+  and Veinpool's TLS port 13970 mined, and each came back with shares we could not count; they stay, and Setup says so
+  in one plain sentence when you pick one. That wording is what our rig saw, not a verdict about the pool: the same
+  Rabid solo port took 6 accepted shares in a shorter leg hours earlier. InnovLab answered the connection test but took no share at all, so it is not
+  on the list: the cause was our own share-submit path, not the pool, and with that fix in place the same rig took
+  228 accepted shares there in one test leg (its NEB side hashed for 25.6 seconds). The fix is not in this release
+  yet: it returns to the list when the fix is on the release line and a fresh test on the release build repeats it.
+- **Setup can pick a NEB pool.** With NEB chosen, Setup shows the NEB pools, their servers and the `neb1...` wallet
+  box with NEB wording, and finds your saved NEB pool again when you open it. The NEB choice appears when the app
+  can mine NEB, so it never offers a coin it cannot start. A port DynoHash measured losing shares on is marked in the
+  list and shows one plain sentence about it under the picker.
+- **The dual-mining NEB picker uses that same list.** The "Dual mining: Pearl + NEB (TESS)" box no longer offers one
+  fixed NEB server: its dropdown is the NEB pool list above — every pool and every server in it — with your own
+  address under "Custom NEB pool URL". A saved NEB address comes back as the server it is, and the `neb1...` wallet
+  box is checked the same way the app checks it at start (a Pearl `prl1...` address is refused).
+- **dynohash.com/pools/ has a NEB section** under the Pearl pools, with the same copy buttons, and it says plainly
+  that NEB needs DynoHash 0.1.12 and what the December test actually was.
+- **No 45-second wait at start on a rig OS.** When the rig OS locks the core clock or sets memory offsets itself,
+  DynoHash now reads what it set and starts right away (measured on the rig: 49 s to mining down to 3 s with offsets,
+  13 s with a core lock).
+- **No false warnings about GPU runtimes.** On an NVIDIA-only computer the AMD runtime line is a plain info line —
+  whether the runtime is not installed or it is installed and finds no AMD card (the same the other way on an
+  AMD-only computer).
+- **The rig OS power share prints to one decimal** (77.8 %, not a rounded 78 % beside a limit of 77 %).
+- **Self-test and speed-test open their own card.** When one card halts, the others change numbers; the tests now open
+  their card by its bus id, so a healthy card is never tested, blamed or tuned in place of the halted one.
+- **A pull on a halted card ends as a lost card at once.** No more confirmations on a card that cannot answer, no false
+  "unstable" mark, and no stock settings saved over your tune.
+- **A core voltage step that halted the card is not walked into again.** The halt is recorded per card and driver, and
+  the voltage walk stops above it; a driver update lets the walk try that step again. When a walk stops at such a
+  record it also forgets the old voltage journal, so a later driver update resumes from the last step that actually
+  completed. The log names the axis when a step on another axis halts the card (no halt record is kept there yet).
+- **Card settings apply again after a card crash.** After a card fault or a driver update the graphics driver stops
+  answering the card-control requests, and every card setting - power limit, memory hold, levels - was then refused until
+  the PC was restarted (the known issue in 0.1.10's notes). DynoHash now notices, re-opens the card-control session, puts
+  every card back on the settings it had, and applies the setting that was being asked for. No restart of the PC needed.
+- **A busy card helper is asked again.** If the Windows card helper is busy for a moment when the memory clock is set,
+  the miner asks it three times (waiting half a second, then a second) and says so on the panel, instead of giving up on
+  the setting.
+
 ## 0.1.11 (2026-12-03)
 
 - **The dyno pull fills three real levels.** On RTX 50 cards the pull starts from DynoHash's measured settings, measures
