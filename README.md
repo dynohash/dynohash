@@ -2,7 +2,7 @@
 
 **Earn real crypto with your GPU.** Plug and play. Built to be the fastest.
 
-DynoHash mines Pearl (PRL) on your graphics card, then tunes the card for more speed.
+DynoHash mines Pearl (PRL) and NEB on your graphics card, and tunes the card for more speed.
 
 **[Download](#download)** · [Quick start](#quick-start) · [Verify your download](#verify-your-download) · [dynohash.com](https://dynohash.com)
 
@@ -12,6 +12,7 @@ DynoHash mines Pearl (PRL) on your graphics card, then tunes the card for more s
 - **Time slips.** Every dyno pull ends with a slip: your speed before and after.
 - **The Strip.** Real speeds from real rigs, card by card. [See The Strip](https://dynohash.com/the-strip/)
 - **Plug and play.** Install it. Choose where to get paid. Press **Start mining**.
+- **Pearl and NEB.** Mine Pearl, NEB, or both in one program on NVIDIA cards. [How](#neb-and-pearl--neb-together)
 
 On our own R9700 it went from 106 TH/s at our first build to 142 TH/s tuned today. On an RTX 2080, from about 41 to about 69 TH/s.
 
@@ -134,6 +135,33 @@ F2Pool logs in with your F2Pool account name, not a wallet address. It pays to t
 - **Windows command line:** the same options go in `start-example.bat`.
 - **App:** choose **F2Pool** and type your F2Pool account name.
 - **HiveOS:** Wallet = your F2Pool account name, template `%WAL%.%WORKER_NAME%`, Pool URL `stratum+tcp://pearl.f2pool.com:5500`, no password.
+
+### NEB, and Pearl + NEB together
+
+New in 0.1.12. DynoHash mines NEB on NVIDIA cards (Windows and Linux) and on AMD Radeon cards (Linux). On NVIDIA cards it can
+mine Pearl and NEB in one program: Pearl most of the time, NEB on its TESS blocks, switching in under a second.
+
+- **App:** Setup offers NEB next to Pearl. For both at once: **Settings**, **Dual mining: Pearl + NEB (TESS)**, pick a NEB pool
+  and paste your `neb1...` address.
+- **Command line, NEB alone:**
+
+  ```sh
+  ./dynohash mine --algo neb --pool stratum+tcp://NEB_POOL:PORT --wallet neb1... --worker NAME
+  ```
+
+- **Command line, Pearl + NEB:** add this to your Pearl command:
+
+  ```sh
+  --neb-pool stratum+tcp://NEB_POOL:PORT --neb-wallet neb1... --neb-blocks tess
+  ```
+
+- **HiveOS and mmpOS:** for Pearl + NEB, put those three arguments in the extra config of your Pearl flight sheet. Known in
+  0.1.12: NEB alone mines on a rig OS but its dashboard shows no hash rate, so use Pearl + NEB there for now.
+- **The NEB data file** (16 MB) is inside every download. DynoHash checks it against the pool before it mines. You add nothing.
+- **Pools:** the app lists the NEB pools we tested. The same list, with copy-ready addresses: [dynohash.com/pools](https://dynohash.com/pools/).
+- **Adding a NEB wallet in the app** counts as a payout change: the app asks you to confirm it once. [Why](#your-payout)
+- NEB's speed moves a lot from block to block. Judge it over an hour, not a minute.
+- The NEB 1.1.0 fork (block 30420, about December 9, 2026) is supported.
 
 ### Extra arguments for rigs
 
