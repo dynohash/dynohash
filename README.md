@@ -142,7 +142,7 @@ New in 0.1.12. DynoHash mines NEB on NVIDIA cards (Windows and Linux) and on AMD
 mine Pearl and NEB in one program: Pearl most of the time, NEB on its TESS blocks, switching in under a second.
 
 - **App:** NEB runs together with Pearl. Open **Settings**, **Dual mining: Pearl + NEB (TESS)**, pick a NEB pool and paste
-  your `neb1...` address. NEB alone is a command-line mode in 0.1.12.
+  your `neb1...` address. NEB alone is a command-line mode for now.
 - **Command line, NEB alone:**
 
   ```sh
@@ -155,8 +155,8 @@ mine Pearl and NEB in one program: Pearl most of the time, NEB on its TESS block
   --neb-pool stratum+tcp://NEB_POOL:PORT --neb-wallet neb1... --neb-blocks tess
   ```
 
-- **HiveOS and mmpOS:** for Pearl + NEB, put those three arguments in the extra config of your Pearl flight sheet. Known in
-  0.1.12: NEB alone mines on a rig OS but its dashboard shows no hash rate, so use Pearl + NEB there for now.
+- **HiveOS and mmpOS:** for Pearl + NEB, put those three arguments in the extra config of your Pearl flight sheet. From
+  0.1.13 the dashboard shows the hash rate and each card for NEB alone too, and the NEB side of a Pearl + NEB rig.
 - **The NEB data file** (16 MB) is inside every download. DynoHash checks it against the pool before it mines. You add nothing.
 - **Pools:** the app lists the NEB pools we tested. The same list, with copy-ready addresses: [dynohash.com/pools](https://dynohash.com/pools/).
 - **Adding a NEB wallet in the app** counts as a payout change: the app asks you to confirm it once. [Why](#your-payout)
