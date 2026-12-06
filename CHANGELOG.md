@@ -3,6 +3,19 @@
 Every release is listed here, newest first.
 Downloads are in the [README](README.md#download) and on the [releases page](https://github.com/dynohash/dynohash/releases).
 
+## 0.1.13 (2026-12-05)
+
+- **NEB alone shows its hash rate on HiveOS and mmpOS.** A rig mining NEB by itself mined and took shares but
+  answered nothing on its status port and wrote no log file, so the rig dashboard showed 0 H/s, Hive's
+  hash-rate watchdog restarted a healthy miner, and the log the rig OS tails was empty. The run now answers
+  the same status page Pearl does and writes the log file the rig OS asks for.
+- **mmpOS reads NEB in MH/s.** Its status script divided every rate by a trillion and called it TH/s, so a NEB
+  rig at 695 MH/s reported 0.00 and mmpOS treated a mining card as a dead worker; the unit now follows the
+  coin.
+- **The rig stats carry the NEB side of a dual run.** A Pearl + NEB rig showed only Pearl on both rig systems;
+  the NEB rate, its accepted and rejected shares, the chain height and which coin is mining now ride along
+  in their own object, and every card shows its own rate and shares.
+
 ## 0.1.12 (2026-12-05)
 
 - **NEB mining (`--algo neb`, NVIDIA CUDA and AMD Radeon).** DynoHash mines a second network, NEB — on NVIDIA
