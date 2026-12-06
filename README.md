@@ -141,8 +141,8 @@ F2Pool logs in with your F2Pool account name, not a wallet address. It pays to t
 New in 0.1.12. DynoHash mines NEB on NVIDIA cards (Windows and Linux) and on AMD Radeon cards (Linux). On NVIDIA cards it can
 mine Pearl and NEB in one program: Pearl most of the time, NEB on its TESS blocks, switching in under a second.
 
-- **App:** Setup offers NEB next to Pearl. For both at once: **Settings**, **Dual mining: Pearl + NEB (TESS)**, pick a NEB pool
-  and paste your `neb1...` address.
+- **App:** NEB runs together with Pearl. Open **Settings**, **Dual mining: Pearl + NEB (TESS)**, pick a NEB pool and paste
+  your `neb1...` address. NEB alone is a command-line mode in 0.1.12.
 - **Command line, NEB alone:**
 
   ```sh
