@@ -3,6 +3,181 @@
 Every release is listed here, newest first.
 Downloads are in the [README](README.md#download) and on the [releases page](https://github.com/dynohash/dynohash/releases).
 
+## 0.1.14 (2026-12-11)
+
+- **An RTX card on an older NVIDIA driver mines instead of ending with "no usable GPU".** An RTX 30, 40 or
+  50 card on a driver older than CUDA 13 was handed a kernel that driver cannot load, and the run ended with
+  "no usable GPU". DynoHash now reads which CUDA the driver supports before it chooses, and such a card gets a
+  kernel its driver can load.
+- **Post-fork dual video-memory figures, measured.** After the NEB 1.1.0 fork (block 30420) the dual total was
+  re-measured on an RTX 5080 with the released 0.1.12 (`nvidia-smi` sampled every second, idle card 4 MiB,
+  no other GPU process): the NEB-first dual form (`--algo neb` + Pearl fallback) holds **884 MiB steady and peak**
+  with both paths resident (Pearl + NEB co-residency costs about 44 MiB on top of a standalone combined pass,
+  which measured 840 MiB on a pre-release 0.1.15 test build (c5e7a2ffe)). The everyday TESS dual form ends its NEB side at
+  the fork and then holds Pearl alone: 316 MiB steady, 539 MiB for a second at start-up. The 1.5 GiB budget in the
+  0.1.12 notes was conservative: the real post-fork dual total is under 1 GiB.
+- **A NEB pool that refuses at start no longer stops the miner.** A dual run (Pearl + NEB) dialled
+  the NEB pool before Pearl started, and a pool that was down or hung up at that moment ended the
+  whole miner with an error — one rig lost about 80 minutes of Pearl in 38 restarts over 80
+  minutes, while a NEB connection that was already running rode out the same pool trouble without
+  a problem. Now the miner says in one plain line "NEB is off for now: the NEB pool <address> did
+  not accept the connection (<reason>); Pearl keeps mining." and Pearl carries the run; NEB is
+  tried again the next time the miner starts. A real setup mistake (a NEB wallet that is not a
+  neb1 address, a build with the wrong fee wallet) still stops the run loudly — those are yours
+  to fix.
+- **After the NEB 1.1.0 fork a dual rig stops dialling the NEB pool.** TESS dual mining ended at
+  the fork (block 30420). A rig that has seen the fork's new tickets remembers it, and every
+  later start says in one plain line "NEB is off: the NEB 1.1.0 fork (seen at block 30420) ended
+  dual NEB mining; Pearl keeps mining, and no NEB connection is tried this run." — the block number
+  is left out when the rig recorded no height. No NEB handshake at all, so a dead NEB pool can
+  never again stop the run before Pearl starts. The memory is one small file,
+  `neb_fork_observed.txt` in DynoHash's state folder; delete it to make the rig try NEB again.
+- **A mining rig now checks the program before it runs it.** A rig takes its miner from one address - the flight sheet's
+  package link (mmpOS: the profile's) - and ran whatever came back, as root, with nothing to tell it the bytes were wrong.
+  Before the miner starts, the rig now reads the checksum list for its package from dynohash.com, checks that list's
+  signature against a key that ships inside the package, and compares the program with the list. Different bytes, or a list
+  the key did not sign, and the miner does not start and says which. A dynohash.com that cannot be reached is said out loud
+  and mining goes on, because a rig far from the internet must keep mining; `DYNOHASH_VERIFY=strict` stops for that too and
+  `DYNOHASH_VERIFY=off` turns the whole check off. What it does not do: the check and its key travel inside the
+  package, so a package that is fake from end to end - a download address that is not ours - can simply leave the
+  check out. It catches a program that was swapped or damaged inside a real package. Take the package link from
+  dynohash.com or our GitHub releases page.
+- **An upgrade over a running app no longer waits on a hidden dialog.** Before replacing files, the
+  Windows installer asks the running app to quit. That asking opened a window of its own, and when the
+  installer ran as another user (someone signed in at the desk), the window's browser part could not
+  write its folder and showed a dialog on that person's desktop — the install then waited for someone
+  to close it (about two minutes in the case we measured). The quit step now sends its message directly
+  to the running app: no window, no browser, no dialog. The installer asks only an app of 0.1.14 or later; an
+  older one would open that window itself, so it is ended by name instead and the cards still go back to stock.
+- **A computer with only NVIDIA cards stays quiet about AMD when mining NEB.** 0.1.12 made "no AMD card
+  in this computer, so its runtime (HIP) is not needed" one info line when mining Pearl; mining NEB
+  alone still warned "HIP runtime not found" at every start. It is the same one info line now.
+- **The dual line says NEB is off, not "reconnecting".** When NEB cannot start — its data file is
+  missing or is not the one the network mines — the Run screen's dual line now carries the plain
+  reason, the same words the Alerts screen shows, instead of a connection state that was never true.
+- **A missing NEB data file costs one log line.** The plain line "NEB is off because its data file is
+  missing; Pearl keeps mining." used to be followed by a second line saying the same in technical
+  words. One line is enough; the technical one stays only for the test run that keeps mining on a
+  made-up set, where it is the only notice that the shares will be rejected.
+- **A rig that mines one NEB block family stops re-dialling its fee link once a second.** Choosing one
+  block family (`--algo neb_tess`, or the default `--neb-blocks tess`) tells the engine to ignore the
+  other family's blocks. When the dev-fee pool offered such a block, the miner treated its own refusal as
+  a broken connection: it hung up, dialled again, and was refused again a second later — 131 times in 150
+  seconds on the rig we measured, about 86,000 connections a day and 25 MB of log a day, with no fee earned
+  either way. The fee now waits with the connection open, exactly as it already did when the two pools
+  disagreed about a block, and the log says once per offered block what it is waiting for. The run's last
+  line counts the refused blocks (`family refusal(s)`), the miner's own status interface reports the same
+  count as `family_refusals` beside the seconds the fee was held back (`held_s`), and the page shows that
+  held time as "waiting for the fee pool's block to match yours" — so "no fee because the families
+  differ" can never be mistaken for a dead link.
+- **Your payout files are private on Windows.** DynoHash keeps your settings and small records of where you are
+  paid — the settings file, the miner's payout record, the app's confirmed payout — and each holds your payout
+  account in plain text. They are now written the way your wallet files already were: readable by you and by
+  Windows' own system account, nobody else. A settings or wallet file an older version left behind is brought up
+  to the same rule the next time you open DynoHash or mine, and a half-saved copy left next to a record is
+  brought up with it. A disk that stores no Windows permissions at all (a FAT/exFAT stick, say) still
+  takes the record and mining keeps going, but such a disk cannot keep the file private from other
+  accounts on the PC. A disk that refuses the permission outright gets a warning in the log instead
+  of a stopped miner.
+- **A pool's own words stay short and masked in the log.** When a pool refuses a share it sends back a reason, and
+  DynoHash wrote that reason out whole. A pool that repeats your login inside its reason could put your whole
+  address back into `miner.log`, and a long reason made one very long line. Your login inside such a reason is
+  now shown the short way, and the reason is cut at 160 characters, the limit the Pearl path already used.
+- **The NEB fee check names a wallet the short way.** When a build's NEB fee wallet is not the pinned one,
+  DynoHash refuses to mine and says which two wallets it compared. It now shows each as its first six and last
+  four characters instead of the whole address, like every other line that names an account.
+- **Setup keeps a wallet address and a worker name apart.** Setup stores the wallet address alone in the payout
+  slot. A worker name typed behind it (`neb1...rig1`, the login a NEB pool asks for) is not a wallet address, so
+  the box says so and Save writes nothing — the pair is never filed as one address, and the Worker name box
+  keeps the name you type there. (Moving a name out of a pasted login into that box lands with the release that
+  sets up NEB.) Saving one coin's payout keeps the payout of every other coin this version mines; a saved
+  payout of a coin it does not mine (Quantus) is dropped, so an old settings file never blocks Save.
+- **A wallet address is read as a wallet address.** A paste slip that put a character in front of `prl1...` or
+  `neb1...` was taken for a pool user name and filed as a Kryptex payout; Setup now names the mistake and says what
+  a wallet address starts with. The Kryptex account box refuses a `neb1...` address the way it already refused a
+  `prl1...` one.
+- **A card with its own saved dyno pull comes up at a safer clock after its GPU faults.** When the GPU
+  mis-executes — a CUDA execution fault, an illegal address or an illegal instruction — the error stays on the
+  card, every card stops in the same second, and that is too fast for the live tune's own step back, so a
+  watchdog started the next run at the very same clock and it faulted again. The miner now writes the clock the
+  run started the card at into the card's saved pull as unstable, and the next start comes up two steps
+  shallower on its own. A card running DynoHash's default tune or your own settings has no saved pull of its
+  own to write to: the log says so and the next start is the same clock — the default tune's own margin is
+  what protects that card. A dyno pull re-tests the card and can win the level back.
+- **A NEB rig on a plain pool now opens its own secure fee connection.** When your NEB pool is a
+  plain (non-TLS) connection, the NEB dev-fee slices are no longer mined over that same plain link.
+  DynoHash opens its own connection to the first reachable of four pinned DynoHash fee servers —
+  `us-neb.2miners.com:19494`, `neb.2miners.com:19494`, `asia-neb.2miners.com:19494` and
+  `eu.neb.k1pool.com:3370` — each over TLS with the certificate checked, dialled from your machine
+  when the NEB run starts and kept open between slices, and logs in as `<fee address>.fee`:
+  DynoHash's own NEB fee address with the `.fee` worker suffix, never your address. Your own pool
+  connection is never closed. If none of the four answers, DynoHash does not fall back to an insecure
+  link: mining for you goes on and the fee work is carried to later slices (at most 10 minutes'
+  worth). When your NEB pool is itself a TLS connection nothing changes — the fee rides as a second
+  login on your own connection and no extra host is dialled.
+- **In a Pearl + NEB run, work the NEB fee pool accepts is now booked to the NEB fee record.** Before, every
+  time the cards handed back to Pearl — which happens on every NEB block — that work was dropped, so the NEB
+  side kept mining the fee account instead of mining for you. It now goes back to your account when the NEB
+  fee record says the debt is paid.
+- **A NEB fee slice that ends early is counted once.** Your pool and the fee pool sit on different blocks most
+  of the day on NEB, and when they disagree DynoHash ends the fee slice at once rather than send the fee pool
+  shares it cannot use. That close now books the shares the fee pool had already accepted — they used to be
+  dropped, so the fee stayed owed and the same mining was billed again — and it ends the slice in the scheduler
+  too. Before, the scheduler kept running that dead slice to the end of its clock, counted a second, empty
+  slice for work that had already finished, and held the next real slice off until the phantom one timed out.
+- **No wallet? DynoHash still lets you in.** The first screen is now one button — **Test my card** —
+  with no pool or wallet question before it (Setup stays one tap away). The test tunes your card,
+  times it, prints a result slip and puts the card back the way it was; it takes about 4 to 10
+  minutes depending on the card. The slip shows what the tune would earn at today's rate, and you
+  choose: post it, mine with this tune, or change settings. And when you do press Start with no
+  wallet entered, the miner no longer dead-ends at "no payout is set": it runs and what the card
+  mines goes to DynoHash — the Run screen says so the whole time, and after 12 hours the app pauses
+  and asks whether to keep going or set your wallet. The 2% dev fee always applies either way;
+  entering a wallet any time switches the pay to you, and your first real wallet still goes through
+  the normal confirm.
+- **With no Pearl wallet, DynoHash no longer starts mining by itself.** "Start mining when DynoHash
+  opens" (Settings, Options) used to start the miner as soon as the app opened — on opening the app, on
+  sign-in, after the watchdog restarted it, and after an update. With no Pearl wallet entered, that run
+  mines Pearl for DynoHash instead of for you, and the 12-hour pause on such a run lives only in memory,
+  so every restart quietly began a fresh 12 hours nobody had agreed to. That run now starts only when you
+  press **Start** yourself, and pressing it works exactly as before. An automatic start with no wallet
+  begins nothing and writes one line to the app log — "not started on open: no wallet is set, and mining
+  for DynoHash starts only when you press Start". A run that pays your own Pearl wallet still starts by
+  itself the way it always did. A NEB-only payout has no Pearl wallet, so it waits too: press Start, or
+  set your Pearl wallet.
+- **A rig that loses its NVIDIA cards now says why, in words you can act on.** A new HiveOS user's
+  first card check came back with no card name, no driver version and 0 VRAM, and the line they got
+  blamed a card that came loose, a riser or power — none of which they could check. DynoHash now
+  reads the CUDA error's code and, on Linux, `/proc/driver/nvidia/version`, and says which of these
+  it is: no NVIDIA driver is running (restart the rig; if it comes back the same, run
+  `nvidia-driver-update` in the Hive shell and restart), the driver was updated and the rig has not
+  been restarted since (restart the rig), or the driver is too old (`nvidia-driver-update`, then
+  restart). When it cannot tell, the line is exactly what it said before. When the driver's monitoring
+  library gives no version but the kernel module is loaded, the module's own version is used, so the
+  line and that rig's card check are not blank.
+- **A rig whose NVIDIA driver cannot run DynoHash's mining code stops at the start and says what to
+  run.** DynoHash needs CUDA 12 (NVIDIA driver 525 or newer). An older driver opens the cards and
+  then fails on every one of them, which read as a hardware fault. Now a rig with nothing but NVIDIA
+  cards stops before any mining with the driver's version, the CUDA it supports, what to run
+  (`nvidia-driver-update` in the Hive shell) and that a restart follows; a rig that also has other
+  cards says the same in the log and keeps mining on the cards it can. On HiveOS the start script
+  waits a minute after that stop so the rig does not restart the miner in a loop.
+- **The Hive dashboard carries a driver problem before the miner even starts.** On HiveOS, if the rig
+  sees an NVIDIA card but no driver is running, or `nvidia-smi` reports a version mismatch or a CUDA
+  older than 12, Hive gets its own `message warn` with the one thing to do — so it reaches the
+  dashboard and Telegram — at most once an hour. A healthy rig sees nothing new, and this check
+  changes nothing on the rig.
+- **On HiveOS and mmpOS the daily "new version" line carries the new package's own link, and HiveOS
+  puts it on the dashboard once per version.** A rig install never updates itself, and Hive keeps a
+  package it already has from the same link, so the line now names the new version's own file for
+  that rig — `dynohash-<version>.tar.gz` for the HiveOS flight sheet, `dynohash-mmpos-<version>.tgz`
+  for the mmpOS profile — and Hive's own dashboard message carries it once per new version, however
+  often Hive restarts the miner, and once more if the release turns critical. **A rig running 0.1.14
+  or newer will be told about 0.1.15 on its dashboard.** Only a plain `x.y.z` release is built into a
+  link: a beta (`-beta.1`) has no rig package at all, because both formats refuse a dash in the
+  version. The desktop app and plain Linux keep the old words, and nothing new is sent about you —
+  the request is unchanged.
+
 ## 0.1.13 (2026-12-05)
 
 - **NEB alone shows its hash rate on HiveOS and mmpOS.** A rig mining NEB by itself mined and took shares but
