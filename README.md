@@ -2,7 +2,8 @@
 
 **Earn real crypto with your GPU.** Plug and play. Built to be the fastest.
 
-DynoHash mines Pearl (PRL) and NEB on your graphics card, and tunes the card for more speed.
+DynoHash mines Pearl (PRL) on your graphics cards and tunes them for more speed. It also mines NEB, Quantus and Tenrai,
+and Zecnero on your processor while the cards work.
 
 **[Download](#download)** · [Quick start](#quick-start) · [Verify your download](#verify-your-download) · [dynohash.com](https://dynohash.com)
 
@@ -12,7 +13,8 @@ DynoHash mines Pearl (PRL) and NEB on your graphics card, and tunes the card for
 - **Time slips.** Every dyno pull ends with a slip: your speed before and after.
 - **The Strip.** Real speeds from real rigs, card by card. [See The Strip](https://dynohash.com/the-strip/)
 - **Plug and play.** Install it. Choose where to get paid. Press **Start mining**.
-- **Pearl and NEB.** Mine Pearl, NEB, or both in one program on NVIDIA cards. [How](#neb-and-pearl--neb-together)
+- **More than one coin.** Pearl in the app and on rigs, Zecnero on the processor at the same time, and NEB, Quantus and
+  Tenrai from the command line. [How](#other-coins)
 
 On our own R9700 it went from 106 TH/s at our first build to 142 TH/s tuned today. On an RTX 2080, from about 41 to about 69 TH/s.
 
@@ -20,7 +22,7 @@ On our own R9700 it went from 106 TH/s at our first build to 142 TH/s tuned toda
 
 ## Download
 
-Free · 2% dev fee · [Details](#dev-fee)<br>
+Free · 0% dev fee until March 1, 2027, then 2% · [Details](#dev-fee)<br>
 Speed stats and card checks on (card, speed, power - nothing private). [Details](#speed-stats-and-card-checks)
 
 | For | Download |
@@ -136,32 +138,44 @@ F2Pool logs in with your F2Pool account name, not a wallet address. It pays to t
 - **App:** choose **F2Pool** and type your F2Pool account name.
 - **HiveOS:** Wallet = your F2Pool account name, template `%WAL%.%WORKER_NAME%`, Pool URL `stratum+tcp://pearl.f2pool.com:5500`, no password.
 
-### NEB, and Pearl + NEB together
+### Other coins
 
-New in 0.1.12. DynoHash mines NEB on NVIDIA cards (Windows and Linux) and on AMD Radeon cards (Linux). On NVIDIA cards it can
-mine Pearl and NEB in one program: Pearl most of the time, NEB on its TESS blocks, switching in under a second.
+Pearl is the default. From 0.1.15 DynoHash mines four more.
 
-- **App:** NEB runs together with Pearl. Open **Settings**, **Dual mining: Pearl + NEB (TESS)**, pick a NEB pool and paste
-  your `neb1...` address. NEB alone is a command-line mode for now.
-- **Command line, NEB alone:**
+**Zecnero (ZMR) on the processor, while the cards mine.** Off until you switch it on. No dev fee.
 
-  ```sh
-  ./dynohash mine --algo neb --pool stratum+tcp://NEB_POOL:PORT --wallet neb1... --worker NAME
-  ```
+- **App:** open **Settings**, switch on **Mine on the CPU too** and paste your Zecnero address (it starts with `nu1`).
+- **Command line and rigs:** add `--cpu --cpu-pool zecnero --cpu-wallet YOUR_ZMR_ADDRESS`. `--cpu-pool` takes a name
+  (`zecnero`, `ariapool`, `suprnova` or `rabid`) or a pool address.
+- It runs beside Pearl and Quantus. Beside NEB the processor does not mine in this version.
 
-- **Command line, Pearl + NEB:** add this to your Pearl command:
+**NEB**, on NVIDIA cards (Windows and Linux) and on Radeon RX 9000 and AI PRO R9700 cards (Linux). From the command
+line, HiveOS and mmpOS; not in the desktop app.
 
-  ```sh
-  --neb-pool stratum+tcp://NEB_POOL:PORT --neb-wallet neb1... --neb-blocks tess
-  ```
+```
+./dynohash mine --algo neb --pool stratum+tcp://NEB_POOL:PORT --wallet neb1... --worker NAME
+```
 
-- **HiveOS and mmpOS:** for Pearl + NEB, put those three arguments in the extra config of your Pearl flight sheet. From
-  0.1.13 the dashboard shows the hash rate and each card for NEB alone too, and the NEB side of a Pearl + NEB rig.
 - **The NEB data file** (16 MB) is inside every download. DynoHash checks it against the pool before it mines. You add nothing.
-- **Pools:** the app lists the NEB pools we tested. The same list, with copy-ready addresses: [dynohash.com/pools](https://dynohash.com/pools/).
-- **Adding a NEB wallet in the app** counts as a payout change: the app asks you to confirm it once. [Why](#your-payout)
-- NEB's speed moves a lot from block to block. Judge it over an hour, not a minute.
-- The NEB 1.1.0 fork (block 30420, about December 9, 2026) is supported.
+- **Pools:** copy-ready addresses of the NEB pools we tested: [dynohash.com/pools](https://dynohash.com/pools/).
+- NEB's speed moves with the model the network uses. Judge it over an hour, not a minute.
+- Mining Pearl and NEB on one card at the same time ("dual mining") ended with the NEB 1.1.0 fork and is gone from 0.1.15.
+
+**Quantus (QUAN)**, on NVIDIA cards, from the command line. Tested on Kryptex, with your Kryptex account as the wallet;
+a worker name there is letters and digits only.
+
+```
+./dynohash mine --algo quantus --pool stratum+ssl://qtc.kryptex.network:8049 --wallet YOUR_KRYPTEX_ACCOUNT --worker NAME
+```
+
+**Tenrai (TRAI)**, on NVIDIA RTX 30 series cards and newer, from the command line, with a `trai1...` address.
+
+```
+./dynohash mine --algo tenrai --pool stratum+ssl://trai.suprnova.cc:8686 --wallet trai1...
+```
+
+The payout guard covers every coin: a changed pool or address stops the run until you confirm it. Starting a coin for
+the first time is not a change. [Why](#your-payout)
 
 ### Extra arguments for rigs
 
@@ -227,20 +241,25 @@ Got a card that does not start, or a HiveOS or mmpOS rig? DynoHash checks every 
 
 ### Dev fee
 
-DynoHash is free. It keeps 2% of the mining time.
+**Free at launch: 0% until March 1, 2027, then 2% by itself.** That is version 0.1.15 and newer; 0.1.14 and older take 2%.
 
-- **How much:** 120 seconds in every 100 minutes of mining.
-- **Who gets it:** those minutes are mined for the DynoHash account, on a separate connection named `dynohash-fee`.
-- **Where it shows:** the `dynohash-fee` worker shows on the DynoHash account, not on your pool dashboard.
-  Your own worker shows a short dip during those minutes.
-- **In the log:** each fee window is marked when it opens and when it closes.
-- **Only mining time counts.** The count is saved, so a restart does not reset it or repeat a window.
-- **Fee server down?** Your mining goes on. The missed fee time (10 minutes at most) moves to the next window.
-- **No off switch.** No setting removes it. A build that says "0% fee" is a fake.
+- **The date is part of the program.** The free time ends at 2027-03-01 00:00 UTC. No server, pool or file can move the
+  date or change either rate, and the change needs no update.
+- **Until then nothing is taken**, and nothing is counted up for later.
+- **From March 1, 2027: 2% of the work your pool accepts** on the card coins (Pearl, NEB, Quantus, Tenrai). For every
+  98 shares' worth of work your pool accepts, the cards mine 2 shares' worth for DynoHash. Rejected or stale shares and
+  time with your pool down add nothing. The count is saved, so a restart does not reset it.
+- **Mining on the processor (Zecnero) has no dev fee.**
+- **How it runs:** in short slices, usually a few seconds and never more than a minute, over a separate connection.
+  The log marks each one when it opens and when it closes.
+- **Where it goes:** always to DynoHash's own account or address, never yours. Pearl: the Kryptex pool
+  (`prl-us.kryptex.network:8048`, TLS), whatever pool you use. Quantus: Kryptex (`qtc.kryptex.network:8049`, TLS).
+  NEB and Tenrai: a pool of that coin, under DynoHash's own address with the worker name `fee`.
+- **Fee pool down?** Your mining goes on. The fee work moves to later slices (10 minutes' worth at most).
+- **No off switch.** No setting removes the fee or moves the date. A build that promises "no fee for ever" is a fake.
 - **Nothing else.** The fee is the only thing we take.
 
-The fee connection goes to the Kryptex pool (`prl-us.kryptex.network:8048`, TLS), whatever pool you use.
-It is a normal connection that any network tool can see. Your pool password is never sent there.
+These are normal connections that any network tool can see. `dynohash about` prints the fee and what DynoHash connects to.
 
 Short version on our site: [Fee and privacy](https://dynohash.com/fee-and-privacy/)
 
