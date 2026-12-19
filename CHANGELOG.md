@@ -3,6 +3,175 @@
 Every release is listed here, newest first.
 Downloads are in the [README](README.md#download) and on the [releases page](https://github.com/dynohash/dynohash/releases).
 
+## 0.1.15 (2026-12-18)
+
+- **New: mine Zecnero (ZMR) on the processor while the cards mine.** Off until you switch it on: in the app Settings, "Mine on
+  the CPU too", on the command line and on rigs `--cpu`. Four pools by name, no dev fee on it. It runs beside Pearl and
+  Quantus, not yet beside NEB.
+- **New coin: Tenrai (TRAI, algorithm TenQ) on NVIDIA cards.** `--algo tenrai` (also `trai`, `tenq`) mines the
+  new Tenrai network with CPU verification on every share, with `--pool` and a `trai1...` wallet address (also
+  `--wallet-file`). Pools: Suprnova `stratum+tcp://trai.suprnova.cc:8684` (plain) or
+  `stratum+ssl://trai.suprnova.cc:8686` (TLS), 1%; the official pool
+  `stratum+ssl://pool.tenrai-technologies.org:28741` (TLS, ALPN `tenrai-mining/1`), 2.5%; AriaPool
+  `stratum+ssl://trai.ariabrain.com:28741` (TLS), 1%, solo port 28745. The 2 GiB epoch table is built on the card
+  in about 2 s and the epoch's 16 small programs are written into a prebuilt PTX kernel at run time (one driver
+  compile a day). On an RTX 5080 the built-in Track row locks the core at 2182 MHz with no power limit (the core
+  lock alone held about 200 W) and full memory: 6.00 MH/s at 200 W in a ten-minute live run (171 accepted, 0
+  rejected); stock clocks are 6.257 MH/s at 302 W. Full memory is required, so Tenrai leaves the automatic 810 MHz
+  memory self-check out (no MEM line, no `mem_auto.json` decision); speed shows in MH/s (and MH/W on the status
+  line). Its dev fee is 2% from March 1, 2027, like the other card coins: it mines to the pinned Tenrai fee
+  wallet (`DYNOHASH_TRAI_FEE_ADDRESS` must equal the pin) on the user's own pool under `<fee wallet>.fee`. Its pool
+  password asks Suprnova for fixed share difficulty 2,000,000 (`d=`; Suprnova has no start-only difficulty) on
+  both the user and fee links. A job line prints once when the difficulty or epoch changes, not for every job;
+  no share timing is printed before the miner hashes; and the fee line says "certificate verified" only for a
+  TLS pool. The 2^19-attempt pass stays: a two-minute A/B at a 2182 MHz core lock on an RTX 5080 measured 5.79
+  MH/s at 2^17 against 6.00 MH/s at 2^19 (2^17 costs 3.5 %, over the 1 % limit).
+- **New: Quantus (QUAN) on NVIDIA cards**, from the command line (`--algo quantus`).
+- **New: NEB on Radeon RX 9000 and AI PRO R9700 cards, on Linux.** Every ticket a card finds is worked out again on the
+  processor before it goes to the pool.
+- **The dev fee is 0% until March 1, 2027, then 2% by itself.** The date is compiled into DynoHash (2027-03-01 00:00
+  UTC); no server, pool or file can move it or change either rate. A fee debt saved by an older version is cleared at
+  the first start, not collected.
+- **NEB mining got faster.** One scan now reads both ticket slots at once, and the new table
+  shape reads three entries at a time, so the card does less work for the same tickets. Measured
+  on an RTX 5080 (stock clocks, same pool, two back-to-back 20-minute runs, 2026-12-13): the work
+  the pool credits you went from about 290 MH/s to about 1,440 MH/s — roughly 4 to 5 times the
+  earning for about 28 % more card power.
+- **The NEB speed the miner prints is now counted the way the pool counts it.** The old line
+  counted every screening pass (about 4,550 MH/s on the same RTX 5080); the new line counts only
+  the tickets that can become shares (about 1,080 MH/s). The printed number is smaller although
+  the card earns more: the old figure counted work the pool never sees, so the figure to watch
+  is the work the pool credits you (the bullet above).
+- **NEB speed follows the network's model.** Every NEB ticket is worked out on a model the
+  network sets, and the network changes it. A larger model is slower for every miner. On
+  2026-12-14 the same RTX 5080 printed about 1,140 MH/s, then about 105 MH/s for roughly half an
+  hour while a larger model was in use, then about 1,380 MH/s. During a stretch like that
+  0.1.15 earns about what 0.1.14 did; the gain in the first bullet is for the usual model, which
+  was in use for all but about half an hour of our five-hour test night.
+- **8 GB cards run the fast path too.** The fast path keeps as much of its table as the card's
+  memory holds. An RTX 3070 (8 GB) holds part of it and runs about 418 MH/s; with no table at all
+  the same card still does about 313 MH/s. A card with more memory holds more of the table and
+  runs faster.
+- **NEB uses all the cards of a rig at the same time.** The cards used to take turns, so two cards
+  in one rig earned about what one of them earns alone. Each card now mines on its own, at its own
+  speed and on tickets of its own. Two RTX 5080 in one rig made 2,413 MH/s together over ten minutes;
+  before, the same two made 1,240.
+- **Your payout files are encrypted at rest.** The settings file, the miner's payout record, the app's confirmed
+  payout, `account.txt` and `neb_wallet.txt` in DynoHash's own folders now hold their text in ciphertext, not plain
+  text. A wallet file you keep somewhere else and name with `--wallet-file` is only read. On Windows the key
+  lives in your Windows account, so another account on the same PC cannot open the files. On Linux the key is a
+  file readable by you alone, bound to this machine, so a copied folder will not open on another machine and
+  another user cannot open it either; in a container, which has no machine id, the key file alone protects
+  them. A file that cannot be opened is kept, never overwritten: the miner stops
+  with an error, and the app opens its setup screen and writes the reason to its log — it never goes blank on
+  you without saying why. Tuning files, the control file and the fee record stay
+  plain text. On a FAT/exFAT stick the readable-by-you-alone permission never lands, but the encryption still
+  holds: without your key the ciphertext stays unreadable.
+- **The payout guard covers every coin.** NEB and the CPU coin are guarded like Pearl now, and each coin has a record of its
+  own: a changed pool or account stops the run with `PAYOUT CHANGED` until you say the change is yours. Starting another coin
+  for the first time is not a change.
+- **New: `dynohash config export` and `dynohash config import`** write the encrypted files as plain text into a
+  folder and seal edited copies back — the way to hand-edit a payout account on a headless rig. The plain copies
+  still hold your wallet, so delete them when you are done. **Before downgrading below 0.1.15, export first and
+  copy the plain files back over the live ones**: an older version reads only plain files, so it starts with
+  blank settings until you do, and it will ask you to confirm the payout once.
+- **New: a rig can look after itself.** Six rules, on the command line and in the app's Settings; all but the first are
+  off until you set them. A card whose work stops coming back for 180 seconds is taken out of the run and started
+  again while the other cards keep mining (`--stall-seconds`, 0 turns it off). The run ends and a fresh one starts when
+  no share has been accepted for the seconds you set (`--max-no-share-sent`). A card is taken out when the pool refuses
+  more than your percent of its own shares, judged only after that card has sent 50 (`--max-rejected-shares`). A card
+  leaves the run at the hot-spot temperature you set and joins again once it has cooled 10 °C below it
+  (`--gpu-off-temperature`). At a second, hotter limit the run ends and the PC is asked to power off
+  (`--shutdown-temperature`). And a script of your own runs when a card cannot be brought back, with the card's number
+  as its one argument and a minute to finish; a script that fails or hangs never stops the other cards
+  (`--card-fault-script`).
+- **New: mine only when the PC is idle.** "Mine only when this PC is idle" in the app's Settings, or
+  `--stop-on-activity MINUTES`: mining starts after that many minutes without keyboard or mouse and stops cleanly the
+  moment the PC is used again. A rig with no desktop says so once and mines normally.
+- **More new options for rig owners** (`dynohash mine --help` has the details): a pool of its own for one card
+  (`--card-pool`), a temperature guard that steps a card down instead of stopping it (`--card-temp-guard`), and a
+  script of your own when mining starts and when it stops cleanly (`--start-script`, `--stop-script`).
+- **State files are saved more safely when DynoHash runs as root.** Settings, payout records, tuning and card records are
+  written to a new file with a random name and then moved into place, so a link someone else left under the old fixed
+  temporary name is never written through. On Linux, when root mines with a state folder another user can write, the records
+  that give a card its own power limit, clocks and fan back are kept in `/run/dynohash`, which only root can write. On
+  Windows, a card whose only change was a fan limit is now put back too when DynoHash stops answering.
+- **Your limits hold on every card, tuned or not.** The rig's watts, a fan limit, a fan target and a temperature limit now work on
+  every card DynoHash can control, from the first minute and while it mines, in the app and with `--rig-power`, `--fan-cap`,
+  `--fan-target-temp` and `--temp-limit`. The level's clocks stay as they are, and a power limit you set with another tool is never
+  raised. When you take a limit away, when mining stops and after a crash, the card's own power limit and fan come back. A card
+  that cannot go as low as you ask says how low it goes (an RTX 5080: 250 W), and a card DynoHash cannot change says why.
+- **"Limit fan" and a fan target move the fans of NVIDIA cards.** Until now a fan limit lowered the card's power instead, and a fan
+  target did nothing. Now every fan of the card is set, and the fans go back to the driver when the limit goes, when mining stops
+  and after a crash. A limit never makes a fan louder: a fan that stays under it by itself is left alone.
+- **A card's own limits are saved.** The fan limit, fan target and power limit you give one card are there again at the next start,
+  and the power slider goes as low as the card itself.
+- **Each card says which level it runs** and what is on it, for example "Track level: 160 W, memory 810 MHz, offset +180 MHz".
+- **The rig power range counts only the cards it can hold.** A PC with built-in graphics (most Ryzen and Intel desktops and laptops) no longer says its cards do not report their power range: a built-in GPU that mines nothing and has no card control adds nothing, and the range comes from the cards that mine at least one coin and that DynoHash controls. The temperature range follows the same rule. If any such mining card reports no watt range, DynoHash still accepts 100 to 20,000 W and says so.
+- **A built-in level holds its memory clock before it raises the core.** The RTX 3070's Track level
+  was measured at 810 MHz, so a card about to run a built-in row that names 810 MHz holds that clock
+  first and then takes the row's core offset; the row is the decision, so no self-check runs for
+  that card, and the memory is read back under load instead. When the card cannot be held at 810
+  MHz (stock memory, a refused hold, the rig OS's own clock, or a lost hold found by the read-back)
+  the row's core offset is not written, or comes off in the same run; a row proven at the driver's
+  clock too (the RTX 5080's rows) keeps its offset. A GPU error on a built-in level is remembered
+  for that card, model, driver and level: the next start uses half that level's offset, after a
+  second error none, and a dyno pull or your own level setting clears it; one line says which.
+- **A card that idles at a mid memory clock is no longer told a stranger changed it.** When a memory
+  hold is given back and the card reads a clock DynoHash never set, the old line always blamed
+  "something else set it during the run". A desktop card that sits at a mid memory clock by itself
+  (for example 7001 MHz on an RTX 5080) is now named for what it is — the card's own mid clock — and
+  only a clock the card does not list keeps the neutral wording. Nothing about the hold itself changed.
+- **CPU mining on Linux turns the CPU's hardware read-ahead off while it mines.** On Intel CPUs (root, `msr` module loaded) DynoHash writes 0xf to MSR 0x1a4 on every core at start, reads it back, and puts each core's old value back on a normal stop, Ctrl-C, TERM or a crash (a killed run is repaired at the next start from a record in the state folder). A plain log line says on, off, or "not allowed" when the process cannot write the MSR (a normal user still mines as before). The switch is on by default; `--no-cpu-prefetch` turns it off. AMD CPUs are left alone for now and say so in the log. Measured about a third more CPU H/s on an Intel test rig.
+- **`--cpu` together with NEB says that it does nothing.** Processor mining runs beside every other
+  coin; with NEB it is not built in yet, and until now the miner did not mention it.
+- **The app answers in its first minute.** Save in Settings takes you to the field that still needs something, or to the
+  payout question, instead of answering out of sight. A start or a save that is refused says why. A page you open while the
+  app is still loading stays open, and mining that starts by itself no longer takes you off the page you are on. The status
+  line shows the miner's last real error. The earnings line names the power price it takes off, and a price like 0.085
+  keeps its last digit. When the day's Pearl price cannot be had at the first try, for example on a PC that has just
+  started, the app asks again within seconds instead of an hour later, and the line says why there are no earnings yet. "Test my card" has proper space around it, and in a narrow window the line about a run without a
+  wallet no longer squeezes the headline.
+- **The app never mines for DynoHash when you have given a wallet.** It starts Pearl; a settings file with a wallet for
+  another card coin alone is refused with the reason, where it would have counted as a run without a wallet.
+- **The page on your network names the coin.** `--lan-dashboard` shows a Quantus run with its own name and in MH/s, on the dial,
+  the cards and the alerts. Pearl's price is used for Pearl only.
+- **Took out the old "dual mining" mode (Pearl and NEB on one card at the same time).** It
+  stopped working on 2026-12-09 when the NEB network changed its rules at block 30420, and the
+  app kept offering a mode that could no longer mine. A rig that still had "dual mining" switched
+  on now starts as plain Pearl and says so in one plain line; nothing you still need is lost.
+  NEB stays a coin you can mine on its own, and Pearl stays.
+- **The switch Mine what pays most is gone from Settings.** Since the old dual mode ended there is one coin per run, so it had nothing left to choose.
+- **NEB counts the last shares of a run.** When a NEB run ends it waits until the pool has answered the shares still on their
+  way, 10 seconds at the most. Before, it stopped listening after 3 seconds, and answers that came later were missing from the
+  end result.
+- **NEB says what it does not use.** A NEB run leaves the cards at the settings they have, and options such as
+  `--power-limit`, `--shutdown-temperature` or a backup pool do nothing there yet. The start now names every one you gave.
+- **NEB mining goes on when the pool drops the connection.** The miner connects again by itself, and
+  waits longer between tries when a pool keeps refusing. A share that was on its way at that moment
+  no longer ends the run.
+- **A NEB run now pays the fee it says it pays.** Each accepted NEB share is booked at the work its
+  difficulty stands for — the same measure the Pearl path has always used — instead of the work of
+  the half-second that happened to find it. The old measure missed every stretch of scanning that
+  found no share, so the fee ledger saw only a fraction of the work the card really did.
+- **A paid-up NEB fee slice ends as soon as it is paid up.** The dev-fee slice now closes the
+  moment the fee pool has accepted enough work to cover what is owed, instead of running its full
+  minute — the card comes back to your pool sooner. That now holds whether NEB runs alongside your
+  own pool or alone (`--algo neb`), and every share the fee pool accepts is booked to your fee the
+  moment it is accepted. A slice cut short by a block-family disagreement ends as early as it did
+  before.
+- **NEB fee slices on an encrypted (TLS) pool now end early once the fee is paid.** When your NEB pool
+  address is encrypted, the fee is mined with the fee account's login on your own connection rather than
+  on a second connection of its own, and those shares count toward the fee the moment the pool accepts
+  them — that booking ships in 0.1.14 and is forward-ported to this release — so the paid-up rule above
+  reaches this route too. On one card and one encrypted pool, the two slices a 20-minute leg ran ended
+  after 10 s and 26 s instead of the full 60 s, for 3.0 % of the leg (RTX 3070,
+  `us-neb.2miners.com:19494`, this release's test build `b040295ee`, 2026-12-09). The leg starts with a
+  fee debt owing so that a slice opens inside it, so a short leg always reads above the long-run 2 %;
+  what the figure shows is the early close firing on this route, not the fee's share of a long run. The
+  same booking is in the path that runs NEB alongside Pearl, where it is covered by tests and not yet by
+  a rig leg.
+
 ## 0.1.14 (2026-12-11)
 
 - **An RTX card on an older NVIDIA driver mines instead of ending with "no usable GPU".** An RTX 30, 40 or
