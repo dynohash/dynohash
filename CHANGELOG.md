@@ -3,6 +3,191 @@
 Every release is listed here, newest first.
 Downloads are in the [README](README.md#download) and on the [releases page](https://github.com/dynohash/dynohash/releases).
 
+## 0.1.16 (2026-12-26)
+
+- **Every coin in the app.** Pearl, Quantus, Neb, Tenrai and PowMachina are buttons on the first screen and the first
+  choice in Settings. Paste a wallet and the app knows its coin; press Start and it mines on a pool that is already
+  chosen: Kryptex for Pearl and Quantus, 2Miners for Neb, Suprnova for Tenrai, the coin's own servers for PowMachina. The
+  other tested pools are in Settings, and so is your own pool's address. A wallet you saved for one coin stays when you
+  switch to another, and your cards mine the coin you chose last unless "Mine what pays most" moves them. A Kryptex username
+  mines Pearl or Quantus. The app offers only the coins your cards can mine, checks every address with the miner's own
+  rules, and shows each speed in the coin's own unit. Where a live price is known for a coin it shows what you earn; for a
+  coin without one it says so. Until now the app mined Pearl only: another coin took the command line.
+- **Mining in two steps.** The first screen has one field and one big button: paste your wallet (or type your
+  Kryptex username) and press Start mining. The whole address is shown back beside the button, and an address with a
+  typo is refused before anything starts. No wallet yet? Leave the field empty and press Start: until you enter one,
+  what the card mines goes to DynoHash, and the Run page says so. The coins are buttons above the field; testing the card and
+  another pool are the small buttons below. A rig that already mines without a wallet opens on the Run page.
+- **“Mine what pays most” is back.** One switch in the app's Settings, on from the start: it compares Pearl, Quantus and Neb,
+  those you have entered a wallet for, and only when the coin you chose is one of them. Every 10 minutes the miner asks
+  DynoHash's server for the pay rates, and it moves when another coin pays at least 5% more after power in two checks in a
+  row. A coin whose speed is not known yet is first mined for 10 minutes to measure it; then one check decides. Without a
+  price for a coin it does not move to it (Quantus has no price yet). A coin that cannot start is left again and rests for a
+  week, or for a day when only its pool was away or your cards have mined it before. A limit you change while it mines holds
+  on the next coin too. With Tenrai or PowMachina chosen, or with one wallet, the coin never moves. On the command line
+  `--auto-switch` does nothing by itself.
+- **New coin: PowMachina (POWM) on NVIDIA cards, RTX 30 series and newer.** In the app, and on the command line with
+  `--algo powmachina` (also `powm`) and a `powm1q...` address. Every share is checked on the processor before it is sent. There
+  is no pool in between: the coin's own servers `stratum+tcp://stratum-1.powmachina.com:7699` and
+  `stratum+tcp://stratum-2.powmachina.com:7699` take your address, and the coin's network pays it once a day from 0.05
+  POWM. Its dev fee is the same as for the other coins of the cards: 0% until March 1, 2027, then 2%.
+- **Tenrai on Radeon cards.** RX 6600 to 6950, RX 7600 to 7900, RX 9060 to 9070 and the AI PRO R9700 mine Tenrai now, in the app
+  and with `--algo tenrai`. On an AI PRO R9700 a run of ten and a half minutes at a pool measured 4.21 MH/s at 299 W: 1,279 shares
+  accepted, none rejected, 27 late. On Windows it needs nothing but AMD's graphics driver. On Linux it needs AMD's OpenCL package,
+  and says so when that is missing.
+- **Quantus and Tenrai on more NVIDIA cards.** Quantus mines on the RTX 40 series, the GTX 16 series and the desktop RTX 3080
+  and 3090 too, and Tenrai on the desktop RTX 3080 and 3090.
+- **Quantus and Tenrai load with older NVIDIA drivers.** They stopped at the start unless the driver was one of the newest. Now
+  Pearl, Quantus, Neb, Tenrai, PowMachina and TCASH start with driver 525 or newer, on RTX 50 cards with 570 or newer. Tried
+  with the drivers 535, 550, 570 and 580.
+- **Each coin has its own card settings.** Quantus and PowMachina ran on Pearl's clocks, which hold back the two parts of
+  the chip that Pearl does not need. On an RTX 5080, measured on two cards: PowMachina 609 to 917 kH/s, now at 193 W;
+  Quantus Street 494.10 and 494.48 MH/s at 162.8 and 155.9 W (core lock 2100 MHz), Track 642.21 and 641.23 MH/s at
+  232.8 and 237.1 W (2700 MHz), Nitrous 682.3 and 682.7 MH/s at 284.2 and 288.6 W (2870 MHz fallback; the 3000 MHz pool
+  proof lost 2 stale shares), all with +375 MHz offset and 810 MHz memory on the official kernel. PowMachina Street was measured too: 876 kH/s at 177 W. A dyno pull saved
+  for Pearl is no longer put on a card that mines another coin.
+- **New coin: TCASH (TCSH, Equihash (200,9) with BLAKE3) on the command line.** `--algo tcash` (also `tcsh`) mines
+  the new TCASH network on NVIDIA cards (RTX 30 series and newer) and on Radeon RX 7900, RX 9070 and AI PRO R9700 cards,
+  with CPU verification of every proof before it is sent, and its speed shows
+  in Sol/s. Use `--pool stratum+tcp://pool.tcash.one:3334` (the coin's own plain pool) and `--wallet-file` with the
+  one-line unified address (167 characters, `tcu1...`). The dev fee is 0% until March 1, 2027 and 2% after, always on
+  the pinned TCASH fee account (`DYNOHASH_TCASH_FEE_ADDRESS` must equal it); no user wallet or pool login is a fee
+  fallback. Every accepted share is checked by the CPU Equihash verifier (from the pinned MIT/Apache Rust crate).
+  On an RTX 5080 a 60-second bench measured 46.82 Sol/s at 141 W and 65 °C; holding memory at 810 MHz cut it
+  to 11.81 Sol/s, so the built-in Track level is the driver's own clocks with full memory. TCASH leaves the automatic
+  810 MHz memory hold out and the memory rate guard compares it in its own Sol/s unit, per coin. TCASH is
+  command-line only for now, until it is faster. No price exists yet, so no earnings are shown.
+- **z0 on the command line.** `--algo quantus` with a z0 pool (`--pool quic://HOST.z0.network:PORT`) and your `z01...` address
+  mines z0, on the rig's first NVIDIA card. The Quantus reward of the blocks found there goes to the z0 project, not to you.
+  There is no dev fee on it in this version; from March 1, 2027 on it needs a newer one.
+- **Three saved card profiles.** After a dyno pull, choose Fastest, Balanced or Efficient for each card on the Levels screen. The next start says so on the Run screen and first tests the choice against the default: about ten minutes a card, twenty when the two are nearly the same. A choice that is both slower and less efficient is not used. The test runs again when the last one is older than 30 days, when the driver has changed, or when the choice lost it.
+- **What was made for Pearl stays with Pearl.** In the app, dyno pulls, card settings such as clocks and voltage, backup pools
+  and NOCK are for Pearl; the Dyno and Card settings pages say so while another coin runs. Your limits for fan, temperature
+  and power hold for every coin.
+- **Neb takes backup pools.** Name them with more `--pool` addresses or `--backup-pool`; when a pool is down, Neb mines on the
+  next one. The payout guard watches them like Pearl's: a changed backup pool needs `--confirm-payout` once. A certificate you pin with `--tls-pin` holds for every one of them.
+- **Neb looks after your card and your PC like the other coins.** A Neb run keeps the PC awake while it mines, shows watts,
+  temperature and fan, and holds the limits you set. A limit a card cannot take is named, and the card mines on without it. If you
+  set a temperature at which a card must rest (`--gpu-off-temperature`, off until you set it), a card that reaches it rests and
+  comes back when it has cooled down. When you stop, the card has its own power limit and fan back, and after a forced kill
+  the next Neb start puts the cards back as they were, clocks and voltage too (on HiveOS and mmpOS run `dynohash restore` for
+  those two). In the app a changed limit starts the Neb run again; Neb has no Street, Track or Nitrous yet.
+- **Zecnero on the processor beside Neb.** "Mine on the CPU too" in the app and `--cpu` on the command line work while the
+  cards mine Neb, too.
+- **`--pool auto` picks the pool.** For Pearl and Neb, DynoHash takes a pool from its own list and moves to the next one when it
+  is down; on Pearl it starts with the one that mined last time. It needs your wallet as the login, not an account name, and no
+  other pool beside it.
+- **A pool that takes no shares is left for the backup.** A pool that handed out jobs but refused every share, or hung up again
+  and again, kept the rig for good, because every new connection started the count anew. Now DynoHash moves to the next pool when
+  one has taken no share for 10 minutes and in that time refused 10 or more, stopped sending jobs or hung up 3 times. It tries
+  the main pool again after 10 minutes, and later each time that pool takes no shares again (at most 6 hours later).
+- **RTX 50 cards follow Pearl to FP8 by themselves.** Pearl plans a new kind of work, FP8; it has no date yet. The packages
+  bring the program for it, `dynohash-fp8`. When your pool sends FP8 work, an RTX 50 card goes over to it without a restart;
+  until then that program is not started. `--fp8 <path>` names another file, `--fp8 off` leaves it out. Other cards cannot do
+  that work: they rest while the pool sends it, the card says why, and they mine again when it sends today's work.
+- **A proxy for the pools, and mining windows, on the command line.**
+  `--proxy <host:port>` sends every pool connection through a SOCKS5 proxy: the main pool, backup and per-card pools, the
+  pools of `--pool auto`, the processor's pool (`--cpu`) and the fee connection, for Neb too. A Quantus run on a z0 pool
+  cannot use a proxy: the start refuses `--proxy` there and says why. Look-ups that are not mining (new version, speed
+  stats, coin rates) do not go through it.
+  `--schedule HH:MM-HH:MM` (repeatable) mines only in those local wall-clock windows; outside them the
+  cards rest while the process and local API stay up. An overnight window such as `22:00-06:00` runs past midnight.
+  Neb does not use `--schedule` yet and mines all day.
+- **A start file for every coin but TCASH in the command-line packages.** `start-pearl`, `start-quantus`, `start-neb`, `start-tenrai`,
+  `start-powmachina` and `start-pearl-and-zecnero` (`.bat` on Windows, `.sh` on Linux) replace the one `start-example`. Put your
+  wallet in place of `YOUR_WALLET`, save, and start it: it mines at once, with no speed test first.
+- **`YOUR_WALLET` is refused.** A pool takes that word like any other name and pays nobody for it. A start line that still has an
+  example word where the wallet belongs now ends with one line that says what to put there.
+- **Stable exit codes for a supervising HiveOS, systemd or Docker.** `dynohash mine --exit-on-error` ends the run on an
+  unrecovered GPU failure: 70 for a GPU/driver fault, 72 for a frozen driver call and 75 for no usable GPU. The default
+  remains in-process recovery, so the other cards keep mining; `--help` and the README document the contract. Neb does not use
+  `--exit-on-error` yet. A PC-activity pause uses 73, separate from the missing-GPU code.
+- **Optional remote computer power control.** `--remote-control [ADDR:PORT]` starts a separate, token-checked API with only
+  restart and shutdown. It is off by default, and the ordinary local API and read-only LAN dashboard stay unchanged. The
+  per-run token is written to `remote_control.json` in the state folder. Without an address it listens on every network
+  connection of the PC, port 13202, and the token travels unencrypted: use it only in a network you trust.
+- **Diagnostics in one ZIP.** The About screen has a new button, Save diagnostics zip: one file with the logs and card facts, with wallets, logins, names and addresses taken out. The file stays on your computer; nothing is sent.
+- **DynoHash does not mine with a changed or damaged GPU program.** It checks the GPU programs and the dev-fee addresses sealed
+  inside it when it opens them. If one is not as it was released, it does not mine with it and tells you to download a good copy
+  from https://dynohash.com/download/.
+- **From no wallet to your own without an extra switch.** After runs with `--to-fee` (no wallet: DynoHash is paid) the payout
+  guard took your first own wallet for a change behind your back and stopped with "PAYOUT CHANGED" until `--confirm-payout`.
+  Your first wallet is now recorded like on a first run. Every later change is refused as before, backup pools and
+  `--card-pool` addresses included, and now another `--proxy`, another `--tls-pin` or another wallet in a `--card-pool` too: the
+  run stops with "PAYOUT CHANGED" (exit code 5) until you start once with `--confirm-payout`. `--to-fee` also says in the
+  log and in `--help` that the run pays DynoHash, not you.
+- **Without a wallet, a run mines to DynoHash's account for the coin it mines.** `--to-fee` gave every coin the account
+  for Pearl, which the pools of the other coins do not know.
+- **Root keeps its records in a folder of its own (Linux).** When root mined with a folder that another account of the same
+  computer can change (`sudo -E`, or a `--state-dir` in somebody's folder), the payout record, the tunes and the fee's bookkeeping
+  lay there too. Root now keeps them in a folder that only root can change: root's home with `sudo -E`, one under
+  `/var/lib/dynohash` for such a `--state-dir`. DynoHash starts as before and says once where they are and how to take over the ones
+  you have. In a container (Docker, Podman, Kubernetes) nothing changes: the folder you mount is used, whoever it belongs to. A log
+  file and a report may be in any folder.
+- **Problem reports remove short pool passwords and the wallets of every coin.** The outbound scrubber now masks known card
+  pool passwords even when they are shorter than four characters and recognizes the wallets of Tenrai, Quantus,
+  PowMachina, Z0 and TCASH, including wallets not listed in Settings.
+- **The start may ask DynoHash for newer settings.** With speed stats on, an NVIDIA card that mines on the built-in Track level
+  asks `https://api.dynohash.com/v1/basetune` at the start for newer settings for its model. The request names the card, the coin
+  and the DynoHash version, and like any web request it shows your IP address. Your own limits and levels always win.
+  `--stats off`, or the switch in Settings, turns it off.
+- **New pool addresses:** Kryptex for Quantus (eight servers) and the encrypted port of 2Miners for Neb (three servers).
+- **Pools, wallets and cards put right.** K1Pool asks for an account now: your login there is the Kr wallet of your K1Pool
+  account. If you mine there with a coin address, you keep mining, and one line in the app and in the log tells you about it.
+  K1Pool left the list of Neb pools, and two closed Pearl pools are gone: Minerlab and Rellik's Pearl server. A saved one still
+  opens. A wrong Neb address is refused before anything starts, and the app offers Neb only when a card can mine it. "Mine only
+  when this PC is idle" works with Neb too, and the app no longer ends a miner that waits for that. Quantus shows its right
+  letters, QTC; earlier versions wrote QUAN. The backup server of the Neb dev fee is Rellik Pool instead of K1Pool.
+- **Tenrai starts sooner.** The check of the 2 GiB table before the first hash takes under a second instead of 8 to 9, and 16 MB of
+  the PC's memory instead of 4 GB. This is for NVIDIA cards too.
+- **A calm screen while mining.** The facts of every single share (job, nonce) go to the diagnostic log only. On a fast coin they
+  filled the screen with two long lines a second.
+- **mmpOS shows every coin at its real speed.** mmpOS got the speed of Quantus, Tenrai and PowMachina in Pearl's unit, showed 0.00
+  and restarted the miner again and again. Every coin now goes in its own unit.
+- **HiveOS reads extra arguments on every line.** Of extra config arguments written on several lines only the first line was used.
+- **"Mine only when this PC is idle" always comes back.** If the pool closed the connection in the very moment you touched the PC, the
+  app took the run for a failed one and did not start mining again when you left.
+- **`dynohash stop` is patient with a busy computer.** A miner that was slow to answer was taken for a stopped one: the command
+  said "no running miner" and removed the file it is stopped with, while the miner went on. Now it asks again for 20 seconds; if
+  no answer comes it says so, changes nothing and exits 1. `--kill-after` also ends a miner that answered at first and
+  then hangs while it stops; one that gives no answer at all is left alone, so end that one yourself. A new start or
+  `dynohash restore` leaves the cards of such a busy miner alone. The command also finds and stops a Neb run now; it said "no
+  running miner" while the cards mined on.
+- **A level keeps your own fan limit.** Street, Track or Nitrous in the app threw away a fan limit you had set.
+- **A card keeps the temperature you hold it at.** A new fan or power limit for a card in the app took away the card's own
+  temperature guard until the next start.
+- **Each coin has its own dev-fee count.** Every coin but Neb shared Pearl's file in the state folder. The fee itself is as
+  before: 0% until March 1, 2027, then 2%.
+- **A card with a pool of its own (`--card-pool`) mines there from the first moment.** While the rig started, such a card worked
+  for the rig's pool for a few seconds, and what it found then was lost. Its password may hold commas now, as in `x,d=1024`: the
+  miner refused to start with one.
+- **Neb: a share the pool never answers no longer stops the count.** One answer that did not come held up every share behind it
+  until the next connection: the pool went on paying, but the accepted shares on the screen and the dev fee's bookkeeping stood
+  still. Every answer is now matched to its own share, and a share without one is given up after ten minutes, with a line in the log.
+- **The Neb line in the log shows the whole minute.** It showed only the last ten seconds, so a block that brought a new model
+  could make it read half the card's speed.
+- **Neb waits for its pool.** A Neb start that reached none of its pools ended the miner, and the app left it at that: some
+  minutes without internet could stop a rig for good. A start now asks its pools again until one answers, at most a minute
+  apart, and the app's watchdog leaves a rig without a pool alone for half an hour before it starts the miner again.
+- **Neb: a card that keeps failing stays out.** When the app's watchdog leaves a card out for the rest of the session, a Neb run
+  leaves it out too, like the other coins. Until now it mined on it again.
+- **Neb loop and status repairs.** A reconnect does not mine the old job for one extra pass. A rate and its
+  `/api/summary` rows now name the network model, fee link losses are separate from dropped fee shares,
+  and the status line says why the fee is waiting. `--algo neb_tess` without a fallback stops with the
+  working alternatives instead of waiting at 0 H/s.
+- **`dynohash bench --algo neb` ends at once.** Neb's speed follows the model its network uses at the moment, and only a pool
+  sends that. The command ran for ever; now it says so and tells you to read the rate while you mine.
+- **A refused Zecnero login keeps your address short in the log.** When the pool repeated the address in its answer, the whole of
+  it was written there.
+- **A rig that is paid ahead says so on its fee line.** A rig that has mined more fee work than it owes
+  has a negative balance, and the About screen's fee line turned any negative into "0 s owed now" — the
+  same words a rig that owes exactly nothing gets, so five minutes and five hours paid ahead looked
+  identical. It now reads "12 m 42 s paid ahead". Only the words changed: the ledger and the fee itself
+  were right the whole time. Before 2027-03-01 the 0% fee line says "0 s owed now", not a paid-ahead credit.
+- **The Neb combined scan readers use one table format.** The fused and two-launch paths read the same
+  plain-word triple entries, and the bit-exact tests cover both launch paths and the shared-memory thread
+  fallback. This is a correctness fix; no speed tuning changed.
+
 ## 0.1.15 (2026-12-18)
 
 - **New: mine Zecnero (ZMR) on the processor while the cards mine.** Off until you switch it on: in the app Settings, "Mine on
